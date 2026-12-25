@@ -1,2 +1,33 @@
-# 26-27-1B-T3-CA12-23DTHD2_NHOM03
-Hệ thống Chat với Mã hóa End-to-End (E2EE) — Đồ án cuối kỳ Nhóm 03, sử dụng Java và Python.
+# Hệ thống Chat với Mã hóa End-to-End (E2EE)
+
+Đồ án cuối kỳ của Nhóm 03, sử dụng Java và Python để xây dựng ứng dụng nhắn tin mã hóa đầu cuối.
+
+## Mục tiêu
+
+Ứng dụng hướng tới việc giữ nội dung tin nhắn và tệp đính kèm trong phạm vi các thiết bị tham gia cuộc trò chuyện. Client mã hóa dữ liệu trước khi gửi, còn server định tuyến và lưu tạm bản mã khi người nhận ngoại tuyến. Client của người nhận giải mã dữ liệu để hiển thị.
+
+## Phạm vi chức năng dự kiến
+
+| Thành phần | Chức năng |
+| --- | --- |
+| **Client** | Đăng ký, đăng nhập, quản lý danh sách bạn bè và hiển thị trạng thái trực tuyến. |
+| **Client** | Sinh cặp khóa, lưu khóa bí mật trên thiết bị và dùng khóa công khai của người liên lạc để thiết lập phiên chat. |
+| **Client** | Gửi và nhận tin nhắn văn bản, tệp đính kèm và lưu lịch sử trò chuyện dưới dạng mã hóa. |
+| **Server** | Quản lý tài khoản, xác thực đăng nhập, lưu và phân phối khóa công khai. |
+| **Server** | Theo dõi trạng thái kết nối, chuyển tiếp bản mã theo thời gian thực và chuyển các tin đang chờ khi người nhận kết nối lại. |
+
+## Luồng gửi tin nhắn
+
+1. Client lấy khóa công khai của người nhận và xác thực khóa trước khi thiết lập phiên.
+2. Client người gửi mã hóa nội dung và tạo dữ liệu xác thực cho bản mã.
+3. Server chuyển tiếp bản mã hoặc lưu tạm để gửi khi người nhận trực tuyến.
+4. Client người nhận xác thực bản mã và giải mã để hiển thị nội dung.
+
+## Thiết kế bảo mật
+
+Bản đăng ký đề cập đến SHA-256 cho mật khẩu và kiểm tra toàn vẹn. Khi triển khai, nhóm dự kiến dùng hàm băm mật khẩu chuyên dụng như Argon2id, dùng cơ chế mã hóa có xác thực (AEAD) cho tin nhắn và tệp, đồng thời xác thực khóa công khai của người liên lạc khi thiết lập phiên. Khóa bí mật của người dùng được lưu trên thiết bị. Server quản lý khóa công khai và chuyển tiếp bản mã.
+
+## Công nghệ và cách chạy
+
+- Ngôn ngữ phát triển: **Java** và **Python**.
+- Hướng dẫn cài đặt và chạy từng thành phần sẽ được bổ sung sau khi nhóm chốt cách phân chia client/server, phiên bản công cụ và cấu hình môi trường.
