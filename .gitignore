@@ -61,3 +61,10 @@ secrets/
 *.sqlite3-shm
 *.sqlite3-journal
 uploads/
+
+# Thư mục build và tệp nén phát sinh
+bin/
+node_modules/
+*.jar
+*.zip
+!gradle/wrapper/gradle-wrapper.jar

@@ -31,3 +31,9 @@ Bản đăng ký đề cập đến SHA-256 cho mật khẩu và kiểm tra toà
 
 - Ngôn ngữ phát triển: **Java** và **Python**.
 - Hướng dẫn cài đặt và chạy từng thành phần sẽ được bổ sung sau khi nhóm chốt cách phân chia client/server, phiên bản công cụ và cấu hình môi trường.
+
+## Bảng đóng góp
+
+| MSSV | Họ và tên | Công việc đã thực hiện | Pull Requests (Merge Requests) |
+| --- | --- | --- | --- |
+| 2380602450 | Nguyen Duy Tuan | Cập nhật bảng đóng góp và quy tắc bỏ qua tệp Git (Issue #1). | Chờ mở PR cho Issue #1. |
