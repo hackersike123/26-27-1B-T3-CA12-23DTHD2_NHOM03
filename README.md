@@ -36,4 +36,4 @@ Bản đăng ký đề cập đến SHA-256 cho mật khẩu và kiểm tra toà
 
 | MSSV | Họ và tên | Công việc đã thực hiện | Pull Requests (Merge Requests) |
 | --- | --- | --- | --- |
-| 2380602450 | Nguyen Duy Tuan | Cập nhật bảng đóng góp và quy tắc bỏ qua tệp Git (Issue #1). | [#2](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/2) |
+| 2380602450 | Nguyen Duy Tuan | Cập nhật bảng đóng góp và quy tắc bỏ qua tệp Git (Issue #1). Xây dựng và kiểm thử API tài khoản ngày 1 (Issue #3). | [#2](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/2), [#4](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/4) |
