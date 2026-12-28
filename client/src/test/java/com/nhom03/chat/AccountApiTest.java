@@ -16,6 +16,16 @@ class AccountApiTest {
         assertFalse(api.active());
     }
 
+    @Test void unavailableServerDoesNotCreateSession() throws Exception {
+        int port;
+        try (var socket = new java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))) {
+            port = socket.getLocalPort();
+        }
+        var offline = new AccountApi(port);
+        assertThrows(java.io.IOException.class, () -> offline.login("demo", password));
+        assertFalse(offline.active());
+    }
+
     @Test @EnabledIfSystemProperty(named="test.port", matches="[0-9]+")
     void accountLifecycle() throws Exception {
         String name = "test_" + password.substring(0, 8);

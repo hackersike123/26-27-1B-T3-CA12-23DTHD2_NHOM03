@@ -1,0 +1,23 @@
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 15px;
+    -fx-padding: 32 38;
+    -fx-background-color: linear-gradient(to bottom right, #e3f7f2, #fafcfe 60%);
+}
+.label { -fx-text-fill: #233650; }
+.brand { -fx-text-fill: #00695f; -fx-font-weight: bold; -fx-font-size: 13px; }
+.heading { -fx-font-size: 28px; -fx-font-weight: bold; }
+.text-field, .button, .profile {
+    -fx-padding: 10 14;
+    -fx-background-radius: 9;
+    -fx-border-radius: 9;
+    -fx-border-color: #baceda;
+    -fx-background-color: white;
+}
+.text-field:focused { -fx-border-color: #008472; }
+.button { -fx-cursor: hand; -fx-text-fill: #075e56; -fx-font-weight: bold; }
+.button:default { -fx-background-color: #00695f; -fx-text-fill: white; -fx-border-color: transparent; }
+.button:hover { -fx-background-color: #d3eee9; }
+.button:default:hover { -fx-background-color: #00554e; }
+.button:focused { -fx-border-color: #38b7a3; }
+.profile { -fx-line-spacing: 10; -fx-padding: 22; }
