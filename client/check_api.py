@@ -20,7 +20,7 @@ def main():
         sys.exit("Maven is required on PATH")
     with tempfile.TemporaryDirectory() as tmp:
         app = create_app({"DATABASE": os.path.join(tmp, "test.sqlite3")})
-        with make_server("127.0.0.1", 0, app) as server:
+        with make_server("127.0.0.1", 0, app, threaded=True) as server:
             thread = threading.Thread(target=server.serve_forever)
             thread.start()
             try:

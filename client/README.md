@@ -1,4 +1,4 @@
-# Java Client · Ngày 2
+# Java Client · Ngày 3
 
 Ứng dụng JavaFX dùng API Flask của ngày 1 trên cùng máy. Chỉ dùng tài khoản thử nghiệm vì server phát triển dùng HTTP cục bộ. Chức năng chat và mã hóa tin nhắn chưa triển khai.
 
@@ -40,9 +40,13 @@ Từ thư mục gốc, chạy lệnh sau với Maven trên PATH.
 .\.venv\Scripts\python.exe client/check_api.py
 ```
 
-Script tạo Flask và SQLite tạm ở cổng trống, chạy JUnit rồi dọn dữ liệu. Ba bài kiểm tra bao gồm dữ liệu sai, mất kết nối và luồng tài khoản với server thật. Chạy riêng `mvn test` trong client sẽ bỏ qua bài cần Flask.
+Script tạo Flask và SQLite tạm ở cổng trống, chạy JUnit rồi dọn dữ liệu. Bốn bài kiểm tra bao gồm dữ liệu sai, mất kết nối luồng tài khoản và hai client WebSocket với Flask thật. Chạy riêng `mvn test` trong client sẽ bỏ qua bài cần Flask.
 
 Kiểm tra giao diện bằng cách đăng nhập rồi nhấn **Làm mới thông tin**. Đăng xuất phải đưa người dùng về màn hình đăng nhập. Để thử hết phiên, chạy server thử với SESSION_TTL_SECONDS ngắn và đợi quá thời hạn.
+
+## Thử hai client ngày 3
+
+Chạy một Flask và hai cửa sổ JavaFX theo lệnh trên. Đăng nhập bằng hai tài khoản thử khác nhau, mở **Bạn bè** ở cả hai. A nhập tên B và chọn **Gửi lời mời**. B chọn **Chấp nhận**. Cả hai thấy **Trực tuyến**. Chọn **Gửi tín hiệu** ở A và kiểm tra B hiện đúng tên A. A về tài khoản rồi đăng xuất, B phải thấy A ngoại tuyến. **Xóa** dùng để hủy lời mời, từ chối hoặc xóa bạn. Khi mất mạng, dùng **Kết nối lại**. Nếu phiên hết hạn hãy đăng nhập lại.
 
 ## Kế hoạch đề xuất cho sáu ngày
 
@@ -54,3 +58,5 @@ Kiểm tra giao diện bằng cách đăng nhập rồi nhấn **Làm mới thô
 | 4 | Quản lý và xác thực khóa, tích hợp thư viện E2EE, chuyển tiếp bản mã | Hai máy đọc được tin, từ chối bản mã bị sửa |
 | 5 | Gửi tệp, lịch sử mã hóa và tin nhắn ngoại tuyến | Nhận lại đúng nội dung khi kết nối lại |
 | 6 | Kiểm thử hai máy, sửa lỗi, hoàn thiện tài liệu và demo | Chạy lại từ bản clone sạch và đối chiếu PR từng thành viên |
+
+![Hai client kết bạn và gửi tín hiệu](docs/friends.png)

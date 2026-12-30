@@ -5,6 +5,7 @@ from pathlib import Path
 
 from flask import Flask, g, jsonify, request
 
+from .friends import install_friends
 from .auth import USERNAME, hash_password, token_digest, verify_password
 
 
@@ -28,6 +29,7 @@ def create_app(config=None):
     app.config.from_mapping(
         DATABASE=str(Path(app.instance_path) / "chat.sqlite3"),
         MAX_CONTENT_LENGTH=8192,
+        SOCK_SERVER_OPTIONS=dict(ping_interval=10, max_message_size=2048),
         SESSION_TTL_SECONDS=86400,
     )
     if config:
@@ -126,14 +128,17 @@ def create_app(config=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    @app.get("/api/me")
-    def me():
-        user = db().execute(
+    def current_user():
+        return db().execute(
             "SELECT users.id, users.username FROM sessions "
             "JOIN users ON sessions.user_id = users.id "
             "WHERE sessions.token_hash = ? AND sessions.expires_at > ?",
             (bearer_digest(), int(time.time())),
         ).fetchone()
+
+    @app.get("/api/me")
+    def me():
+        user = current_user()
         if user is None:
             return jsonify(error="unauthorized"), 401
         return jsonify(id=user["id"], username=user["username"])
@@ -144,4 +149,6 @@ def create_app(config=None):
             connection.execute("DELETE FROM sessions WHERE token_hash = ?", (bearer_digest(),))
         return "", 204
 
+    with app.app_context():
+        install_friends(app, db, current_user)
     return app
