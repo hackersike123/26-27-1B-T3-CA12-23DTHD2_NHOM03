@@ -25,9 +25,11 @@
 
 ## Thiết kế bảo mật
 
-Bản đăng ký đề cập đến SHA-256 cho mật khẩu và kiểm tra toàn vẹn. Khi triển khai, nhóm dự kiến dùng hàm băm mật khẩu chuyên dụng như Argon2id, dùng cơ chế mã hóa có xác thực (AEAD) cho tin nhắn và tệp, đồng thời xác thực khóa công khai của người liên lạc khi thiết lập phiên. Khóa bí mật của người dùng được lưu trên thiết bị. Server quản lý khóa công khai và chuyển tiếp bản mã.
+Server lưu mật khẩu bằng PBKDF2-HMAC-SHA-256 với salt riêng và 600.000 vòng lặp. Mốc ngày 3 hỗ trợ tài khoản, bạn bè và tín hiệu thử trên cùng máy. Mã hóa đầu cuối, xác thực khóa và chuyển tiếp bản mã thuộc giai đoạn sau.
 
 ## Công nghệ và cách chạy
+
+Đọc [hướng dẫn bàn giao](AGENTS.md) trước khi tiếp nhận công việc.
 
 - Ngôn ngữ phát triển: **Java** và **Python**.
 - Xem hướng dẫn chạy [server Flask](server/README.md) và [Java Client, kiểm thử và kế hoạch 6 ngày](client/README.md).
@@ -36,5 +38,5 @@ Bản đăng ký đề cập đến SHA-256 cho mật khẩu và kiểm tra toà
 
 | MSSV | Họ và tên | Công việc đã thực hiện | Pull Requests (Merge Requests) |
 | --- | --- | --- | --- |
-| 2380602450 | Nguyen Duy Tuan | Cập nhật bảng đóng góp và quy tắc bỏ qua tệp Git (Issue #1). Xây dựng và kiểm thử API tài khoản ngày 1 (Issue #3). | [#2](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/2), [#4](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/4) |
+| 2380602450 | Nguyen Duy Tuan | Cập nhật bảng đóng góp và quy tắc bỏ qua tệp Git (Issue #1). Xây dựng và kiểm thử API tài khoản ngày 1 (Issue #3). Bạn bè, trạng thái và WebSocket ngày 3 (Issue #7). | [#2](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/2), [#4](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/4) |
 | 2380600252 | Lê Ngọc Kiên Cường | Java Client ngày 2, tích hợp API tài khoản, quản lý phiên và kiểm thử (Issue #5). | [#6](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/6) |

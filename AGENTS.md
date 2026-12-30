@@ -1,0 +1,24 @@
+# Nhóm 03 · IV.4 · Hướng dẫn tiếp nhận dự án
+
+## Trước khi làm
+
+1. Đọc README.md, server/README.md, client/README.md và Issue đang phụ trách. Chạy `git status -sb`, `git remote -v`, `git fetch origin`, `git log -5 --oneline origin/main`. Kiểm tra PR đã merge trên GitHub. Tài liệu này mô tả mốc ngày 3, trạng thái hiện tại phải đối chiếu với mã nguồn và kiểm thử.
+2. Dùng repo hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03. Nếu thư mục có sửa đổi dở, giữ nguyên và tạo worktree riêng. Tránh lấy bản thử nghiệm cũ trong Codex có các route REST /api/contacts, /api/presence, /api/keys. PR #6 là JavaFX, giao thức bạn bè ngày 3 dùng WebSocket.
+3. Tạo Issue trước khi code, đúng một người phụ trách, label và milestone theo ngày. Xác nhận MSSV, tên và email sinh viên của người đang làm bằng `git var GIT_AUTHOR_IDENT`. Mỗi người tự dùng máy, tài khoản và danh tính của mình. Tạo nhánh từ origin/main theo mẫu feature/<MSSV>-issue-<số>-<tên-ngắn>. Không ghi đè lịch sử hay thay đổi bảo vệ main.
+4. Commit theo từng phần bằng feat:, fix:, refactor: hoặc docs:. Kiểm tra diff và loại file build, mật khẩu, khóa, DB, token. Đẩy nhánh cá nhân, mở PR mô tả thay đổi, tác động, kết quả và ảnh chụp chạy thật, liên kết Issue. Cập nhật bảng README với PR thật. Một thành viên khác nhận xét và Approve sau lần push cuối trước khi merge. Hạn nhóm cung cấp là 05/01/2027.
+
+## Hiện trạng và kiểm tra
+
+- Ngày 1, PR #4: Flask, SQLite, PBKDF2-HMAC-SHA-256, token Bearer 24 giờ. Ngày 2, PR #6: JavaFX, AccountApi. Ngày 3, Issue #7: server/friends.py, FriendChannel.java, ChatApp.java và FriendsTest.java.
+- Từ gốc repo, dùng Python 3.11+, JDK 21 và Maven 3.9 trên PATH. Xem client/README.md để cài và chạy. Cài lại requirements.txt nếu thiếu flask_sock. Chạy `.venv\Scripts\python.exe -m unittest discover -s tests -v` và `.venv\Scripts\python.exe client/check_api.py`. Mốc ngày 3 có 4 test Python và 4 test Java, 0 skipped. Chạy riêng mvn test sẽ bỏ qua kiểm thử tích hợp.
+- Khi lỗi: ghi nhánh, SHA, phiên bản công cụ, lệnh và lỗi đầu tiên. Kiểm tra Flask chạy đa luồng, cổng, token hết hạn, trạng thái cả hai client. Tái hiện trên DB tạm, sửa đúng nguyên nhân và chạy lại cả hai bộ test. Không xóa DB của người dùng. Ghi rõ phần chưa kiểm chứng.
+- Mỗi lần bàn giao, cập nhật trạng thái đã test, giới hạn, Issue, PR và việc còn lại ở đây và trong README. Phân biệt bản thử cục bộ, nhánh đã push và mã đã merge.
+
+## Phần tiếp theo theo kế hoạch sáu ngày
+
+Chưa có phân công cá nhân được xác nhận cho các việc dưới đây. Nhóm chốt người phụ trách trước khi giao Issue.
+
+- Ngày 4: người phụ trách client chọn thư viện E2EE và quản lý khóa cục bộ, xác minh danh tính liên lạc. Người phụ trách server thống nhất định dạng bản mã, định tuyến giữa bạn bè và cấu hình TLS cho hai máy. Tách từng đầu việc thành Issue riêng. Kiểm tra hai máy trao đổi được tin, sửa bản mã bị từ chối, server không thấy nội dung hay khóa riêng.
+- Ngày 5: chia Issue cho chuyển tệp mã hóa, hàng đợi offline có xác nhận và chống giao trùng, lịch sử mã hóa trên máy. Thử tệp nhị phân, khởi động lại và mất mạng giữa chừng.
+- Ngày 6: phân công kiểm thử từ clone sạch trên hai máy, chụp minh chứng, đối chiếu bảng đóng góp và phiếu thuyết minh với PR thực tế. Chỉ ghi hoàn thành khi có kết quả.
+- Giới hạn mốc ngày 3: một tiến trình Flask đa luồng, cùng máy, HTTP/WS loopback và tài khoản thử. Tín hiệu ping chỉ kiểm tra đường truyền. Chưa có chat E2EE, TLS, truyền tệp hay lưu tin nhắn.

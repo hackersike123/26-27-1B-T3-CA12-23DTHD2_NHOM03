@@ -29,3 +29,11 @@ Tên đăng nhập gồm 3–32 chữ cái ASCII viết thường, chữ số ho
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+## WebSocket ngày 3
+
+Chạy Flask đa luồng trong một tiến trình. Client kết nối ws://127.0.0.1:5000/api/ws với header Authorization: Bearer <token>. Phiên thiếu, hết hạn hoặc bị thu hồi sẽ bị đóng với mã 1008. Giới hạn mỗi lệnh 2048 byte.
+
+- Gửi JSON {"type":"add","to":"bob"} để mời hoặc chấp nhận. Hai lời mời ngược chiều tạo quan hệ bạn bè trong SQLite. remove xóa cả hai chiều. ping gửi tín hiệu cố định cho bạn đang online.
+- Server trả {"type":"ok"} hoặc {"type":"error","code":"invalid"}. Các mã khác gồm unknown, offline, busy và forbidden. Người nhận thấy {"type":"ping","from":"alice"}. Phản hồi ok cho biết server đã xử lý yêu cầu, chưa xác nhận thiết bị nhận.
+- Server gửi {"type":"contacts","contacts":[{"name":"bob","state":"friends","online":true}]} lúc kết nối và khi danh sách thay đổi. Các trạng thái chờ là sent và received. Chỉ bạn bè thấy trạng thái online. Mỗi kết nối kiểm tra thay đổi khoảng 0,5 giây một lần. Trạng thái trực tuyến tồn tại trong bộ nhớ khi có ít nhất một WebSocket hoạt động.
