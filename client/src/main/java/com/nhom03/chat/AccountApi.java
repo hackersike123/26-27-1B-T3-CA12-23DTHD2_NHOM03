@@ -76,6 +76,10 @@ final class AccountApi {
         expires = until;
     }
 
+    void connect(FriendChannel channel) {
+        channel.connect(client, base, token);
+    }
+
     boolean active() {
         if (Instant.now().getEpochSecond() >= expires) clear();
         return token != null;
