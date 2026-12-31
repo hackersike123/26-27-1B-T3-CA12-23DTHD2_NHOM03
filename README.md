@@ -25,7 +25,7 @@
 
 ## Thiết kế bảo mật
 
-Server lưu mật khẩu bằng PBKDF2-HMAC-SHA-256 với salt riêng và 600.000 vòng lặp. Mốc ngày 3 hỗ trợ tài khoản, bạn bè và tín hiệu thử trên cùng máy. Mã hóa đầu cuối, xác thực khóa và chuyển tiếp bản mã thuộc giai đoạn sau.
+Server lưu mật khẩu bằng PBKDF2-HMAC-SHA-256 với salt riêng và 600.000 vòng lặp. Mốc ngày 3 hỗ trợ tài khoản, bạn bè và tín hiệu thử trên cùng máy. Ngày 4 đã thử chat E2EE và TLS với hai client trên cùng máy. Xem [hướng dẫn và minh chứng](DAY4.md). Chưa xác nhận trên hai máy vật lý.
 
 ## Công nghệ và cách chạy
 
