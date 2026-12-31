@@ -52,11 +52,15 @@ final class FriendChannel implements WebSocket.Listener, AutoCloseable {
     }
 
     void send(String type, String to) {
+        send(Map.of("type", type, "to", to));
+    }
+
+    void send(Map<String,String> command) {
         if (socket == null || socket.isOutputClosed()) {
             disconnected();
             return;
         }
-        String payload = json.valueToTree(Map.of("type", type, "to", to)).toString();
+        String payload = json.valueToTree(command).toString();
         socket.sendText(payload, true).exceptionally(error -> { disconnected(); return null; });
     }
 

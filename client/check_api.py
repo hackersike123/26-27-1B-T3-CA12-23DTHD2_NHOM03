@@ -22,6 +22,7 @@ def main():
     env = os.environ.copy()
     env.pop("CHAT_TLS_HOST", None)
     env.pop("CHAT_CERT", None)
+    env.pop("CHAT_TEST_KEY", None)
     tls = None
     if "--tls" in sys.argv:
         cert = os.path.abspath(os.environ["CHAT_TEST_CERT"])
