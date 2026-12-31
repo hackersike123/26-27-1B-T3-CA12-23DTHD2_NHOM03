@@ -25,6 +25,6 @@ Ngày 4 do Cường phụ trách. Ngày 5 và 6 chưa chốt phân công. Nhóm 
 
 ## Bàn giao ngày 4
 
-- Lê Ngọc Kiên Cường phụ trách #9, #10, #11 và #12, tích hợp tại feature/2380600252-issue-12-chat. Kiểm tra trạng thái PR trên GitHub trước khi lấy mã.
+- Lê Ngọc Kiên Cường phụ trách #9, #10, #11 và #12, tích hợp tại feature/2380600252-issue-12-chat. Đã push và mở [PR #13](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/13). Kiểm tra trạng thái PR trên GitHub trước khi lấy mã.
 - Đã chạy 4 test Python, 7 test Java HTTP/WS và 7 test Java HTTPS/WSS, 0 skipped. Hai cửa sổ JavaFX trên cùng máy trao đổi được tin. Chứng chỉ sai SAN bị từ chối. Xem DAY4.md để chạy lại.
 - Chưa kiểm tra hai máy vật lý. Cần bổ sung ảnh và kết quả thực tế. Chưa có tệp, offline hoặc lịch sử mã hóa. Vẫn dùng một tiến trình Flask đa luồng.
