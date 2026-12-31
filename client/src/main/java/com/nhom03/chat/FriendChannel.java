@@ -22,9 +22,10 @@ final class FriendChannel implements WebSocket.Listener, AutoCloseable {
     }
 
     void connect(HttpClient client, URI base, String token) {
+        String scheme = base.getScheme().equals("https") ? "wss://" : "ws://";
         client.newWebSocketBuilder().connectTimeout(Duration.ofSeconds(5))
                 .header("Authorization", "Bearer " + token)
-                .buildAsync(URI.create("ws://" + base.getAuthority() + "/api/ws"), this)
+                .buildAsync(URI.create(scheme + base.getAuthority() + "/api/ws"), this)
                 .exceptionally(error -> { disconnected(); return null; });
     }
 
