@@ -15,6 +15,7 @@ final class Identity {
             HPKE.kdf_HKDF_SHA256, HPKE.aead_AES_GCM256);
     private final AsymmetricCipherKeyPair pair;
     private final String owner;
+    final Archive archive;
     private final Map<String,String> verified = new HashMap<>();
     private final Set<String> seen = new LinkedHashSet<>();
     private static final byte[] INFO = "nhom03/chat/v1".getBytes(UTF_8);
@@ -49,6 +50,9 @@ final class Identity {
                 finally { Arrays.fill(secret, (byte) 0); }
                 Files.write(file, data, StandardOpenOption.CREATE_NEW);
             }
+            byte[] raw = suite.serializePrivateKey(pair.getPrivate());
+            try { archive = new Archive(dir, owner, raw); }
+            finally { Arrays.fill(raw, (byte) 0); }
         } finally {
             spec.clearPassword();
         }
@@ -77,7 +81,7 @@ final class Identity {
 
     String seal(String peer, String key, String text) throws Exception {
         byte[] plain = text.getBytes(UTF_8);
-        if (text.isBlank() || plain.length > 1024) throw new IllegalArgumentException();
+        if (text.isBlank() || plain.length > 524352) throw new IllegalArgumentException();
         var ctx = suite.setupAuthS(suite.deserializePublicKey(checked(peer, key)), INFO, pair);
         byte[] ct = ctx.seal((owner + ":" + peer).getBytes(UTF_8), plain);
         byte[] box = ByteBuffer.allocate(32 + ct.length).put(ctx.getEncapsulation()).put(ct).array();
@@ -86,7 +90,7 @@ final class Identity {
 
     String open(String peer, String key, String box) throws Exception {
         byte[] data = Base64.getDecoder().decode(box);
-        if (data.length < 49 || data.length > 1072) throw new GeneralSecurityException();
+        if (data.length < 49 || data.length > 524400) throw new GeneralSecurityException();
         String id = Base64.getEncoder().encodeToString(Arrays.copyOf(data, 32));
         if (seen.contains(id)) throw new GeneralSecurityException("Duplicate");
         var ctx = suite.setupAuthR(Arrays.copyOf(data, 32), pair, INFO,

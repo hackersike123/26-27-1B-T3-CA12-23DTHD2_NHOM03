@@ -13,7 +13,7 @@ class FriendsTest {
         final AccountApi api = new AccountApi(Integer.getInteger("test.port"));
         final String name = "user_" + UUID.randomUUID().toString().substring(0, 8);
         final BlockingQueue<JsonNode> events = new LinkedBlockingQueue<>();
-        final FriendChannel socket = new FriendChannel(events::add);
+        FriendChannel socket = new FriendChannel(events::add);
 
         Peer() throws Exception {
             String password = UUID.randomUUID().toString();
@@ -32,6 +32,15 @@ class FriendsTest {
 
         JsonNode contact() throws Exception {
             return next("contacts").path("contacts").get(0);
+        }
+
+        void reconnect(String key) throws Exception {
+            events.clear();
+            socket = new FriendChannel(events::add);
+            api.connect(socket);
+            next("contacts");
+            socket.send(java.util.Map.of("type", "publish", "key", key));
+            next("ok");
         }
 
         public void close() { socket.close(); }
@@ -74,6 +83,64 @@ class FriendsTest {
                     "box", bob.seal(a.name, ak, "Đã nhận")));
             b.next("ok");
             assertEquals("Đã nhận", alice.open(b.name, bk, a.next("chat").path("box").asText()));
+        }
+    }
+
+    @Test void offlineFileAndRetry(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        try (Peer a = new Peer(); Peer b = new Peer()) {
+            var alice = new Identity(dir, a.name, "alice test vault".toCharArray());
+            var bob = new Identity(dir, b.name, "bob test vault".toCharArray());
+            String ak = alice.publicKey(), bk = bob.publicKey();
+            a.socket.send(java.util.Map.of("type", "publish", "key", ak));
+            b.socket.send(java.util.Map.of("type", "publish", "key", bk));
+            a.next("ok");
+            b.next("ok");
+            a.socket.send("add", b.name);
+            a.next("ok");
+            a.contact();
+            b.contact();
+            b.socket.send("add", a.name);
+            b.next("ok");
+            a.contact();
+            b.contact();
+            alice.verify(b.name, bk);
+            bob.verify(a.name, ak);
+            bob.archive.pin(a.name, ak);
+            b.socket.close();
+            var offline = a.contact();
+            assertFalse(offline.path("online").asBoolean());
+            assertEquals(bk, offline.path("keys").get(0).asText());
+            byte[] bytes = new byte[Archive.MAX_FILE];
+            new java.security.SecureRandom().nextBytes(bytes);
+            var file = new Archive.Content(null, "mẫu.bin", bytes);
+            String box = alice.seal(b.name, bk, file.encode());
+            String id = Archive.id(box);
+            var cmd = java.util.Map.of("type", "chat", "to", b.name, "key", bk, "box", box);
+            a.socket.send(cmd);
+            a.next("ok");
+            a.socket.send(cmd);
+            a.next("ok");
+            b.reconnect(bk);
+            var received = b.next("chat");
+            assertEquals(id, received.path("id").asText());
+            var decoded = Archive.Content.decode(bob.open(a.name, ak, received.path("box").asText()));
+            assertArrayEquals(bytes, decoded.data());
+            bob.archive.save(a.name, id, false, decoded);
+            b.socket.close();
+            var restarted = new Identity(dir, b.name, "bob test vault".toCharArray());
+            assertTrue(restarted.archive.matches(a.name, ak));
+            assertTrue(restarted.archive.contains(a.name, id));
+            b.reconnect(bk);
+            assertEquals(id, b.next("chat").path("id").asText());
+            b.socket.send(java.util.Map.of("type", "ack", "id", id));
+            b.socket.send("ping", a.name);
+            b.next("ok");
+            b.socket.close();
+            b.reconnect(bk);
+            assertNull(b.events.poll(1, TimeUnit.SECONDS));
+            var history = restarted.archive.entries(a.name);
+            assertEquals(1, history.size());
+            assertArrayEquals(bytes, history.getFirst().content().data());
         }
     }
 

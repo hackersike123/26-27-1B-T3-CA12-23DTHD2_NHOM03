@@ -25,6 +25,7 @@ public final class ChatApp extends Application {
     private final Map<String,String> keys = new HashMap<>();
     private final Map<String,TextArea> conversations = new HashMap<>();
     private String currentPeer;
+    private final Map<String,List<com.fasterxml.jackson.databind.JsonNode>> deferred = new HashMap<>();
     private Timeline timer;
     private FriendChannel channel;
     private int connectionId;
@@ -118,6 +119,7 @@ public final class ChatApp extends Application {
     private void disconnect() {
         if (channel != null) channel.close();
         channel = null;
+        deferred.clear();
         resetKeys();
     }
 
@@ -276,6 +278,14 @@ public final class ChatApp extends Application {
         }
         keys.clear();
         keys.putAll(next);
+        for (var entry : next.entrySet()) {
+            try {
+                if (identity.archive.matches(entry.getKey(), entry.getValue()))
+                    identity.verify(entry.getKey(), entry.getValue());
+            } catch (Exception e) {
+                message("Không đọc được khóa đã xác minh. Hãy đối chiếu lại.", true);
+            }
+        }
     }
 
     private TextArea transcript(String peer) {
@@ -305,7 +315,15 @@ public final class ChatApp extends Application {
                 label.setStyle("-fx-font-family: Consolas; -fx-font-size: 18px;");
                 card.getChildren().setAll(hint, label, button("Mã trùng khớp", false, () -> {
                     if (key.equals(keys.get(peer))) {
+                        try {
+                            identity.archive.pin(peer, key);
+                        } catch (Exception failure) {
+                            message("Không thể lưu xác minh.", true);
+                            return;
+                        }
                         identity.verify(peer, key);
+                        var waiting = deferred.remove(peer);
+                        if (waiting != null) waiting.forEach(this::incoming);
                         chat(peer);
                     }
                 }), back);
@@ -316,36 +334,98 @@ public final class ChatApp extends Application {
             return;
         }
         var area = transcript(peer);
+        try {
+            area.clear();
+            for (var entry : identity.archive.entries(peer))
+                area.appendText((entry.mine() ? "Tôi" : peer) + " › " + entry.content().display() + "\n");
+        } catch (Exception e) {
+            message("Lịch sử bị lỗi hoặc không mở được.", true);
+            card.getChildren().setAll(back);
+            return;
+        }
         var input = new TextField();
         input.setPromptText("Tin nhắn · tối đa 1024 byte UTF-8");
         var send = button("Gửi tin", true, () -> {
-            String text = input.getText();
-            try {
-                String box = identity.seal(peer, key, text);
-                channel.send(Map.of("type", "chat", "to", peer, "key", key, "box", box));
-                area.appendText("Tôi › " + text + "\n");
-                input.clear();
-            } catch (Exception e) {
-                message("Không gửi được. Kiểm tra khóa và độ dài tin nhắn.", true);
-            }
+            if (sendContent(peer, key, Archive.Content.text(input.getText()))) input.clear();
         });
-        card.getChildren().setAll(new Label("E2EE  ·  Đã xác minh  ·  " + username), area, input, send, back);
-        message("Chỉ gửi khi cả hai đã xác minh. Chưa có xác nhận đã đọc.", false);
+        var attach = button("Gửi tệp", false, () -> {
+            var chooser = new javafx.stage.FileChooser();
+            var file = chooser.showOpenDialog(card.getScene().getWindow());
+            if (file == null || !peer.equals(currentPeer)) return;
+            try (var stream = java.nio.file.Files.newInputStream(file.toPath())) {
+                byte[] bytes = stream.readNBytes(Archive.MAX_FILE + 1);
+                if (bytes.length > Archive.MAX_FILE) {
+                    message("Tệp vượt giới hạn 256 KiB.", true);
+                    return;
+                }
+                sendContent(peer, key, new Archive.Content(null, file.getName(), bytes));
+            } catch (Exception e) { message("Không đọc được tệp.", true); }
+        });
+        var download = button("Lưu tệp", false, () -> saveAttachment(peer));
+        card.getChildren().setAll(new Label("E2EE  ·  Đã xác minh  ·  " + username), area, input,
+                new javafx.scene.layout.HBox(8, send, attach, download), back);
+        message("Tệp tối đa 256 KiB. Có thể gửi khi bạn bè ngoại tuyến.", false);
+    }
+
+    private void saveAttachment(String peer) {
+        try {
+            var files = identity.archive.entries(peer).stream()
+                    .filter(entry -> entry.content().data() != null).toList();
+            if (files.isEmpty()) {
+                message("Chưa có tệp trong cuộc trò chuyện.", false);
+                return;
+            }
+            var dialog = new ChoiceDialog<>(files.getLast(), files);
+            dialog.setTitle("Lưu tệp");
+            dialog.setHeaderText("Chọn tệp để lưu trên máy");
+            var selected = dialog.showAndWait();
+            if (selected.isEmpty() || !peer.equals(currentPeer)) return;
+            var content = selected.get().content();
+            var chooser = new javafx.stage.FileChooser();
+            chooser.setInitialFileName(content.filename());
+            var file = chooser.showSaveDialog(card.getScene().getWindow());
+            if (file == null || !peer.equals(currentPeer)) return;
+            java.nio.file.Files.write(file.toPath(), content.data(), java.nio.file.StandardOpenOption.CREATE_NEW);
+            message("Đã lưu tệp.", false);
+        } catch (Exception e) { message("Không lưu được. Hãy chọn tên tệp mới.", true); }
+    }
+
+    private boolean sendContent(String peer, String key, Archive.Content content) {
+        try {
+            String box = identity.seal(peer, key, content.encode());
+            identity.archive.save(peer, Archive.id(box), true, content);
+            channel.send(Map.of("type", "chat", "to", peer, "key", key, "box", box));
+            transcript(peer).appendText("Tôi › " + content.display() + "\n");
+            message("Đã lưu trên máy, đang gửi…", false);
+            return true;
+        } catch (Exception e) {
+            message("Không gửi được. Kiểm tra khóa, dung lượng và dữ liệu.", true);
+            return false;
+        }
     }
 
     private void incoming(com.fasterxml.jackson.databind.JsonNode event) {
         String peer = event.path("from").asText();
         String key = event.path("key").asText();
-        if (identity == null || !key.equals(keys.get(peer)) || !identity.trusted(peer, key)) {
-            message("Đã bỏ qua tin chưa xác minh. Hãy đối chiếu mã với " + peer + ".", true);
+        if (identity == null || !key.equals(keys.get(peer))) return;
+        if (!identity.trusted(peer, key)) {
+            deferred.computeIfAbsent(peer, ignored -> new ArrayList<>()).add(event);
+            message("Có tin chờ. Hãy đối chiếu mã với " + peer + ".", false);
             return;
         }
         try {
-            String text = identity.open(peer, key, event.path("box").asText());
-            transcript(peer).appendText(peer + " › " + text + "\n");
-            message("Đã nhận tin mã hóa từ " + peer + ".", false);
+            String box = event.path("box").asText();
+            String id = Archive.id(box);
+            if (!id.equals(event.path("id").asText())) throw new IllegalArgumentException();
+            if (!identity.archive.contains(peer, id)) {
+                var content = Archive.Content.decode(identity.open(peer, key, box));
+                identity.archive.save(peer, id, false, content);
+                transcript(peer).appendText(peer + " › " + content.display() + "\n");
+                message("Đã nhận tin mã hóa từ " + peer + ".", false);
+            }
+            channel.send(Map.of("type", "ack", "id", id));
         } catch (Exception e) {
-            message("Đã từ chối tin trùng hoặc không xác thực được.", true);
+            message("Không xác thực hoặc lưu được tin. Chưa xác nhận với máy chủ.", true);
         }
     }
 
