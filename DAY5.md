@@ -1,5 +1,7 @@
 # Ngày 5–6 · Giao tin ngoại tuyến và tệp
 
+Xem [kiểm tra độc lập của Cường cho #16](client/docs/issue-16.md) với 12 test Java mỗi chế độ và minh chứng khởi động lại JavaFX.
+
 ## Chạy thử
 
 Dùng cùng phiên bản cho server và cả hai client. Theo [hướng dẫn cài đặt](client/README.md) và [cấu hình TLS](DAY4.md). Dùng tài khoản thử, mỗi tài khoản có một thiết bị giữ khóa. Tạo tài khoản, kết bạn, mở khóa riêng, đối chiếu mã đầy đủ qua kênh tin cậy rồi xác nhận ở cả hai phía.
