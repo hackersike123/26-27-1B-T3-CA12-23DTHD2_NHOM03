@@ -35,4 +35,14 @@ Bản 46942cc, máy chính chạy Flask bằng Python 3.13.11 với SQLite tạm
 
 Nhật ký máy chủ lúc 12 giờ 12 ghi nhận 6 lượt đăng ký, 6 lượt đăng nhập và 9 kết nối WebSocket từ laptop. Để thử lại, cấu hình TLS theo DAY4.md, chạy server trên máy chính và chạy FriendsTest trên máy phụ với test.port trùng cổng server, CHAT_TLS_HOST trùng SAN và CHAT_CERT trỏ đến chứng chỉ công khai.
 
-Còn cần demo mỗi máy một client JavaFX trên LAN và ảnh từng máy đã che thông tin riêng. Không dùng kết quả trên để xác nhận bước đó.
+### Demo JavaFX trên LAN ngày 01/01/2027 (#19)
+
+Lúc 12 giờ 16, máy chính chạy Flask và một client JavaFX với tài khoản `may_chinh`. Laptop phụ chạy một client JavaFX với tài khoản `laptop_phu`. Bản 919bc0e giữ nguyên mã ứng dụng của 46942cc. Hai máy dùng Java 21.0.12.1 và JavaFX 21.0.8.
+
+Các client đăng ký, đăng nhập, kết bạn và mở khóa. Bộ thử tự động đối chiếu mã xác minh của hai bên trước khi xác nhận trên giao diện. Máy chính gửi câu hỏi, laptop trả lời rồi máy chính xác nhận đã nhận. Cả hai lịch sử hiển thị đủ ba tin tiếng Việt theo đúng thứ tự.
+
+Nhật ký Flask ghi nhận hai kết nối WebSocket từ hai địa chỉ LAN riêng biệt. Tin nhắn đi qua WSS trên LAN. RustDesk dùng để điều khiển laptop. Bộ thử dùng Tailscale để đồng bộ các bước, đối chiếu mã và thu ảnh cửa sổ JavaFX. Các ảnh dưới đây chỉ minh chứng chat văn bản. Bài thử tệp và mất ACK được ghi riêng ở trên.
+
+| Máy chính | Laptop phụ |
+| --- | --- |
+| ![Máy chính gửi và nhận phản hồi](client/docs/lan-main.png) | ![Laptop nhận tin và trả lời](client/docs/lan-laptop.png) |

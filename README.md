@@ -25,7 +25,7 @@
 
 ## Thiết kế bảo mật
 
-Server lưu mật khẩu bằng PBKDF2-HMAC-SHA-256 với salt riêng và 600.000 vòng lặp. Mốc ngày 3 hỗ trợ tài khoản, bạn bè và tín hiệu thử trên cùng máy. Ngày 4 đã thử chat E2EE và TLS với hai client trên cùng máy. Xem [hướng dẫn và minh chứng](DAY4.md). Ngày 5 đã kiểm tra [server và client trên hai máy qua Tailscale](DAY5.md). Chưa demo mỗi máy một client JavaFX trên LAN.
+Server lưu mật khẩu bằng PBKDF2-HMAC-SHA-256 với salt riêng và 600.000 vòng lặp. Mốc ngày 3 hỗ trợ tài khoản, bạn bè và tín hiệu thử trên cùng máy. Ngày 4 đã thử chat E2EE và TLS với hai client trên cùng máy. Xem [hướng dẫn và minh chứng](DAY4.md). Ngày 5 đã kiểm tra [server và client trên hai máy qua Tailscale](DAY5.md). Đã [demo chat hai chiều trên LAN, mỗi máy một client JavaFX](DAY5.md#demo-javafx-trên-lan-ngày-01012027-19).
 
 Xem [tệp, lịch sử mã hóa, hàng đợi ngoại tuyến và kiểm thử ngày 5–6](DAY5.md).
 
@@ -40,5 +40,5 @@ Xem [tệp, lịch sử mã hóa, hàng đợi ngoại tuyến và kiểm thử 
 
 | MSSV | Họ và tên | Công việc đã thực hiện | Pull Requests (Merge Requests) |
 | --- | --- | --- | --- |
-| 2380602450 | Nguyen Duy Tuan | Cập nhật bảng đóng góp và quy tắc bỏ qua tệp Git (Issue #1). Xây dựng và kiểm thử API tài khoản ngày 1 (Issue #3). Bạn bè, trạng thái và WebSocket ngày 3 (Issue #7). Tích hợp ngoại tuyến, tệp và lịch sử mã hóa (#14, #15). Kiểm thử qua Tailscale (#19). | [#2](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/2), [#4](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/4), [#8](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/8), [#20](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/20) |
+| 2380602450 | Nguyen Duy Tuan | Cập nhật bảng đóng góp và quy tắc bỏ qua tệp Git (Issue #1). Xây dựng và kiểm thử API tài khoản ngày 1 (Issue #3). Bạn bè, trạng thái và WebSocket ngày 3 (Issue #7). Tích hợp ngoại tuyến, tệp và lịch sử mã hóa (#14, #15). Kiểm thử qua Tailscale và demo JavaFX trên LAN (#19). | [#2](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/2), [#4](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/4), [#8](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/8), [#20](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/20) |
 | 2380600252 | Lê Ngọc Kiên Cường | Java Client ngày 2, tích hợp API tài khoản, quản lý phiên và kiểm thử (Issue #5). Ngày 4 tích hợp chat E2EE, chuyển bản mã, TLS và thử hai client trên cùng máy (#9–#12). | [#6](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/6), [#13](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/13) |
