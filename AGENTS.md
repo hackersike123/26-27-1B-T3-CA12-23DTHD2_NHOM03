@@ -35,3 +35,4 @@ Ngày 4 do Cường phụ trách. Ngày 5 và 6 chưa chốt phân công. Nhóm 
 - Tuấn tích hợp và kiểm thử #14, #15, #19. Cường kiểm tra lại client #16, Hoàng tổng hợp và điều phối review #17, Tiến kiểm thử và hướng dẫn demo #18. Chờ xác nhận tài khoản Minh để phối hợp kiểm tra hai máy. Không ghi nhận hoàn thành thay thành viên khác.
 - Kiểm thử trên máy phát triển đạt 4 Python và 9 Java mỗi chế độ, bao gồm tệp 256 KiB và mất kết nối trước ACK. Luồng hai cửa sổ JavaFX cùng máy đạt. Chưa xác minh hai thiết bị vật lý. Issue #19 vẫn cần minh chứng thực tế.
 - Nếu WSS bị kẹt với tệp lớn, kiểm tra receive_bytes=65536 trong server/app.py và chạy lại FriendsTest.offlineFileAndRetry. Không hạ kiểm tra TLS. Chạy lại toàn bộ sau thay đổi, cập nhật tình trạng review và bàn giao trước 03/01.
+- PR tích hợp [#20](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/20). Kiểm tra phê duyệt trên commit mới nhất trước khi gộp.
