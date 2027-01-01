@@ -2,7 +2,7 @@
 
 ## Trước khi làm
 
-1. Đọc README.md, server/README.md, client/README.md và Issue đang phụ trách. Chạy `git status -sb`, `git remote -v`, `git fetch origin`, `git log -5 --oneline origin/main`. Kiểm tra PR đã merge trên GitHub. Tài liệu này mô tả mốc ngày 4, trạng thái hiện tại phải đối chiếu với mã nguồn và kiểm thử.
+1. Đọc README.md, server/README.md, client/README.md và Issue đang phụ trách. Chạy `git status -sb`, `git remote -v`, `git fetch origin`, `git log -5 --oneline origin/main`. Kiểm tra PR đã merge trên GitHub. Tài liệu này mô tả đến ngày 5, trạng thái hiện tại phải đối chiếu với mã nguồn và kiểm thử.
 2. Dùng repo hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03. Nếu thư mục có sửa đổi dở, giữ nguyên và tạo worktree riêng. Tránh lấy bản thử nghiệm cũ trong Codex có các route REST /api/contacts, /api/presence, /api/keys. PR #6 là JavaFX, giao thức bạn bè ngày 3 dùng WebSocket.
 3. Tạo Issue trước khi code, đúng một người phụ trách, label và milestone theo ngày. Xác nhận MSSV, tên và email sinh viên của người đang làm bằng `git var GIT_AUTHOR_IDENT`. Mỗi người tự dùng máy, tài khoản và danh tính của mình. Tạo nhánh từ origin/main theo mẫu feature/<MSSV>-issue-<số>-<tên-ngắn>. Không ghi đè lịch sử hay thay đổi bảo vệ main.
 4. Commit theo từng phần bằng feat:, fix:, refactor: hoặc docs:. Kiểm tra diff và loại file build, mật khẩu, khóa, DB, token. Đẩy nhánh cá nhân, mở PR mô tả thay đổi, tác động, kết quả và ảnh chụp chạy thật, liên kết Issue. Cập nhật bảng README với PR thật. Một thành viên khác nhận xét và Approve sau lần push cuối trước khi merge. Hạn nhóm cung cấp là 05/01/2027.
@@ -29,10 +29,16 @@ Ngày 4 do Cường phụ trách. Ngày 5 và 6 chưa chốt phân công. Nhóm 
 - Đã chạy 4 test Python, 7 test Java HTTP/WS và 7 test Java HTTPS/WSS, 0 skipped. Hai cửa sổ JavaFX trên cùng máy trao đổi được tin. Chứng chỉ sai SAN bị từ chối. Xem DAY4.md để chạy lại.
 - Chưa kiểm tra hai máy vật lý. Cần bổ sung ảnh và kết quả thực tế. Chưa có tệp, offline hoặc lịch sử mã hóa. Vẫn dùng một tiến trình Flask đa luồng.
 
-## Bàn giao 01/01/2027 · Đọc mục này trước các mốc cũ
+## Bàn giao tích hợp 01/01/2027
 
 - PR #13 đã merge vào main tại 3e6c808. Nhánh tích hợp feature/2380602450-issue-19-integration gồm #14 server và #15 client. Kiểm tra GitHub trước khi kết luận bản đang chạy. Xem DAY5.md để chạy thử và hiểu giao thức hiện tại, đặc biệt ACK, giới hạn tệp và khóa đã lưu.
 - Tuấn tích hợp và kiểm thử #14, #15, #19. Cường kiểm tra lại client #16, Hoàng tổng hợp và điều phối review #17, Tiến kiểm thử và hướng dẫn demo #18. Chờ xác nhận tài khoản Minh để phối hợp kiểm tra hai máy. Không ghi nhận hoàn thành thay thành viên khác.
 - Kiểm thử trên máy phát triển đạt 4 Python và 9 Java mỗi chế độ, bao gồm tệp 256 KiB và mất kết nối trước ACK. Luồng hai cửa sổ JavaFX cùng máy đạt. Đã chạy 3/3 ca FriendsTest qua Tailscale giữa server máy chính và hai client Java trên laptop phụ tại 46942cc. Xem DAY5.md. #19 đã demo chat tiếng Việt hai chiều qua HTTPS/WSS trên LAN tại 919bc0e, mỗi máy một client JavaFX. Ảnh trong client/docs/lan-main.png và lan-laptop.png. Chỉ ghi nhận chat văn bản trong lần demo LAN. Kiểm thử tệp và mất ACK là lượt riêng qua Tailscale.
 - Nếu WSS bị kẹt với tệp lớn, kiểm tra receive_bytes=65536 trong server/app.py và chạy lại FriendsTest.offlineFileAndRetry. Không hạ kiểm tra TLS. Chạy lại toàn bộ sau thay đổi, cập nhật tình trạng review và bàn giao trước 03/01.
 - PR tích hợp [#20](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/20). Kiểm tra phê duyệt trên commit mới nhất trước khi gộp.
+
+## Cập nhật #16 · Đọc trước các mốc cũ
+
+- PR #20 đã merge tại 435f87a. Cường đã push nhánh feature/2380600252-issue-16-client-testing và mở [PR #21](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/21) cho #16. Chờ thành viên khác nhận xét, Approve sau lần push cuối và merge. Kiểm tra GitHub để biết trạng thái hiện tại.
+- Python 4/4, Java 12/12 mỗi chế độ HTTP/WS và HTTPS/WSS, 0 bỏ qua. JavaFX trên một máy nhận tệp 256 KiB, khởi động lại JVM, thử sai mật khẩu rồi mở đúng, khớp từng byte và không lặp. Chưa thử hộp thoại tệp Windows hay hai máy trong lượt #16. [Kết quả và ảnh](client/docs/issue-16.md).
+- Hoàng phụ trách #17, Tiến phụ trách #18. Dùng số liệu theo đúng phiên bản chạy. Mốc PR #20 có 9 test Java, PR #21 bổ sung 3 test.
