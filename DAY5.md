@@ -1,0 +1,26 @@
+# Ngày 5–6 · Giao tin ngoại tuyến và tệp
+
+## Chạy thử
+
+Dùng cùng phiên bản cho server và cả hai client. Theo [hướng dẫn cài đặt](client/README.md) và [cấu hình TLS](DAY4.md). Dùng tài khoản thử, mỗi tài khoản có một thiết bị giữ khóa. Tạo tài khoản, kết bạn, mở khóa riêng, đối chiếu mã đầy đủ qua kênh tin cậy rồi xác nhận ở cả hai phía.
+
+1. Gửi tin tiếng Việt theo hai hướng. A đăng xuất. B vẫn có thể mở Chat E2EE với A vì server đã lưu khóa công khai.
+2. B gửi tin và chọn **Gửi tệp** để gửi một tệp nhị phân tối đa 256 KiB. Chờ máy chủ nhận từng yêu cầu. Bản hiển thị trên máy gửi chỉ là bản lưu cục bộ. Nếu server báo lỗi hoặc mất kết nối trước khi báo nhận, cần kiểm tra lại và gửi lại khi cần.
+3. A đăng nhập, vào Bạn bè và mở đúng kho khóa. Client tự lấy tin đang chờ. Chọn **Lưu tệp** và tên mới để xuất bản rõ do người dùng chọn. So sánh SHA-256 của tệp gốc và bản tải bằng Get-FileHash.
+4. Khởi động lại client, mở khóa, kiểm tra lịch sử và xác nhận không hiện lặp. Thử mất kết nối trước ACK rồi kết nối lại. Thử tệp quá cỡ và sai mật khẩu kho khóa.
+
+![Hai cửa sổ JavaFX trên cùng một máy](client/docs/day5.png)
+
+## Giao thức và dữ liệu
+
+- Lần publish đầu gắn khóa công khai với tài khoản trong directory. Cần giữ vault gốc. Chưa hỗ trợ thay khóa hoặc phục hồi khi mất vault. Dữ liệu tài khoản cũ được giữ khi khởi động lại SQLite.
+- chat vận chuyển box HPKE chứa JSON của Archive.Content. Tin tối đa 1024 byte UTF-8. Tên tệp và nội dung nằm trong bản mã. Giới hạn WebSocket 710000 byte tính cả Base64. Chỉ triển khai một tiến trình Flask đa luồng.
+- pending giữ bản mã cùng hai tài khoản, khóa công khai và ID SHA-256 của chuỗi box. Giới hạn 256 mục hoặc 16 MiB Base64 mỗi người nhận. Khi bỏ kết bạn, xóa các tin đang chờ giữa hai bên.
+- Client xác thực, giải mã và lưu thành công trước khi gửi ack kèm id. Server chỉ xóa đúng bản ghi của tài khoản và khóa đích. Khi ngắt trước ack, server thử lại sau khi kết nối và mở khóa. ID đã có trong lịch sử giúp tránh hiển thị hai lần. ACK xác nhận lưu trên thiết bị, không phải xác nhận đọc.
+- Lịch sử và khóa bạn đã xác minh nằm trong ~/.nhom03/<username>.history, mã hóa AES-GCM. Giữ riêng thư mục dữ liệu theo môi trường. Mở hội thoại đọc toàn bộ lịch sử cục bộ, phù hợp dữ liệu demo nhỏ.
+
+## Nghiệm thu
+
+Kiểm tra Python bằng python -m unittest discover -s tests -v. Kiểm tra Java bằng python client/check_api.py và python client/check_api.py --tls với biến môi trường theo DAY4.md. Mốc tích hợp có 4 bài Python và cùng 9 bài Java mỗi chế độ. Kiểm tra số skipped bằng 0.
+
+Còn cần hai máy vật lý, chứng chỉ SAN đúng IP và ảnh của từng máy. Ghi SHA, phiên bản môi trường, kết quả gửi tin hai chiều, giao tệp và ngoại tuyến. Che bí mật khi chụp. Ghi rõ LAN hoặc mạng riêng ảo theo đường truyền thực tế.
