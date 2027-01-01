@@ -1,3 +1,4 @@
+import base64
 import json
 from collections import defaultdict
 from queue import Empty, Full, Queue
@@ -6,6 +7,16 @@ from threading import Lock
 from flask_sock import Sock
 
 from .auth import USERNAME
+
+
+def valid_blob(value, minimum, maximum):
+    if not isinstance(value, str):
+        return False
+    try:
+        data = base64.b64decode(value, validate=True)
+        return minimum <= len(data) <= maximum and base64.b64encode(data).decode() == value
+    except ValueError:
+        return False
 
 
 def install_friends(app, db, current_user):
@@ -19,6 +30,7 @@ def install_friends(app, db, current_user):
     """)
     # Only the owning WebSocket thread writes to its socket.
     peers = defaultdict(dict)
+    keys = {}
     lock = Lock()
 
     def snapshot(name):
@@ -35,11 +47,12 @@ def install_friends(app, db, current_user):
         with lock:
             for peer, flags in directions.items():
                 state = "friends" if len(flags) == 2 else ("sent" if 1 in flags else "received")
-                contacts.append(dict(name=peer, state=state,
+                public = sorted({keys[w] for w in peers.get(peer, {}) if w in keys})
+                contacts.append(dict(name=peer, state=state, keys=public if state == "friends" else [],
                                      online=state == "friends" and peer in peers))
         return {"type": "contacts", "contacts": contacts}
 
-    def handle(name, raw):
+    def handle(name, ws, raw):
         try:
             command = json.loads(raw) if isinstance(raw, str) else None
         except (ValueError, RecursionError):
@@ -47,6 +60,12 @@ def install_friends(app, db, current_user):
         if not isinstance(command, dict):
             return "invalid"
         action = command.get("type")
+        if action == "publish":
+            if set(command) != {"type", "key"} or not valid_blob(command["key"], 32, 32):
+                return "invalid"
+            with lock:
+                keys[ws] = command["key"]
+            return None
         target = command.get("to")
         if not isinstance(target, str) or not USERNAME.fullmatch(target) or target == name:
             return "invalid"
@@ -60,7 +79,17 @@ def install_friends(app, db, current_user):
                     DELETE FROM invitations WHERE (sender=? AND recipient=?)
                     OR (sender=? AND recipient=?)
                 """, (name, target, target, name))
-            elif action == "ping":
+            elif action in ("ping", "chat"):
+                event = {"type": action, "from": name}
+                if action == "chat":
+                    if (set(command) != {"type", "to", "key", "box"}
+                            or not valid_blob(command["key"], 32, 32)
+                            or not valid_blob(command["box"], 49, 1072)):
+                        return "invalid"
+                    with lock:
+                        if ws not in keys:
+                            return "no_key"
+                        event.update(key=keys[ws], box=command["box"])
                 if not connection.execute("""
                     SELECT 1 FROM invitations a JOIN invitations b
                     ON a.sender=b.recipient AND a.recipient=b.sender
@@ -70,10 +99,15 @@ def install_friends(app, db, current_user):
                 with lock:
                     if not peers.get(target):
                         return "offline"
+                    if action == "chat" and not any(
+                            keys.get(w) == command["key"] for w in peers[target]):
+                        return "key_changed"
                     delivered = False
-                    for inbox in peers[target].values():
+                    for recipient, inbox in peers[target].items():
+                        if action == "chat" and keys.get(recipient) != command["key"]:
+                            continue
                         try:
-                            inbox.put_nowait(name)
+                            inbox.put_nowait(event)
                             delivered = True
                         except Full:
                             continue
@@ -104,10 +138,10 @@ def install_friends(app, db, current_user):
                     ws.send(json.dumps(state))
                     previous = state
                 try:
-                    sender = inbox.get_nowait()
-                    if any(c["name"] == sender and c["state"] == "friends"
+                    event = inbox.get_nowait()
+                    if any(c["name"] == event["from"] and c["state"] == "friends"
                            for c in state["contacts"]):
-                        ws.send(json.dumps({"type": "ping", "from": sender}))
+                        ws.send(json.dumps(event))
                 except Empty:
                     pass
                 raw = ws.receive(timeout=0.5)
@@ -116,13 +150,14 @@ def install_friends(app, db, current_user):
                 if current_user() is None:
                     ws.close(reason=1008)
                     return
-                error = handle(name, raw)
+                error = handle(name, ws, raw)
                 if error:
                     ws.send(json.dumps({"type": "error", "code": error}))
                 else:
                     ws.send(json.dumps({"type": "ok"}))
         finally:
             with lock:
+                keys.pop(ws, None)
                 del peers[name][ws]
                 if not peers[name]:
                     del peers[name]

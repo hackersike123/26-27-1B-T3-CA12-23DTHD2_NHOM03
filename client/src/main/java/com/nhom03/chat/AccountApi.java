@@ -12,15 +12,44 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 /** Used by one background task at a time. */
 final class AccountApi {
-    private final HttpClient client = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(4)).build();
+    private final HttpClient client;
     private final ObjectMapper json = new ObjectMapper();
     private final URI base;
     private String token;
     private long expires;
 
     AccountApi(int port) {
-        base = URI.create("http://127.0.0.1:" + port + "/api/");
+        String host = System.getenv("CHAT_TLS_HOST");
+        var builder = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4));
+        if (host == null) {
+            base = URI.create("http://127.0.0.1:" + port + "/api/");
+        } else {
+            if (!host.matches("[a-zA-Z0-9.-]+")) throw new IllegalArgumentException("CHAT_TLS_HOST");
+            base = URI.create("https://" + host + ":" + port + "/api/");
+            builder.sslContext(tls());
+        }
+        client = builder.build();
+    }
+
+    private static javax.net.ssl.SSLContext tls() {
+        String path = System.getenv("CHAT_CERT");
+        if (path == null) throw new IllegalArgumentException("CHAT_CERT");
+        try (var in = java.nio.file.Files.newInputStream(java.nio.file.Path.of(path))) {
+            var factory = java.security.cert.CertificateFactory.getInstance("X.509");
+            var cert = (java.security.cert.X509Certificate) factory.generateCertificate(in);
+            cert.checkValidity();
+            var store = java.security.KeyStore.getInstance("PKCS12");
+            store.load(null, null);
+            store.setCertificateEntry("chat", cert);
+            var trust = javax.net.ssl.TrustManagerFactory.getInstance(
+                    javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+            trust.init(store);
+            var context = javax.net.ssl.SSLContext.getInstance("TLS");
+            context.init(null, trust.getTrustManagers(), null);
+            return context;
+        } catch (Exception error) {
+            throw new IllegalStateException("Invalid CHAT_CERT", error);
+        }
     }
 
     static class Problem extends RuntimeException {

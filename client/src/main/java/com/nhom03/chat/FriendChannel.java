@@ -22,9 +22,10 @@ final class FriendChannel implements WebSocket.Listener, AutoCloseable {
     }
 
     void connect(HttpClient client, URI base, String token) {
+        String scheme = base.getScheme().equals("https") ? "wss://" : "ws://";
         client.newWebSocketBuilder().connectTimeout(Duration.ofSeconds(5))
                 .header("Authorization", "Bearer " + token)
-                .buildAsync(URI.create("ws://" + base.getAuthority() + "/api/ws"), this)
+                .buildAsync(URI.create(scheme + base.getAuthority() + "/api/ws"), this)
                 .exceptionally(error -> { disconnected(); return null; });
     }
 
@@ -51,11 +52,15 @@ final class FriendChannel implements WebSocket.Listener, AutoCloseable {
     }
 
     void send(String type, String to) {
+        send(Map.of("type", type, "to", to));
+    }
+
+    void send(Map<String,String> command) {
         if (socket == null || socket.isOutputClosed()) {
             disconnected();
             return;
         }
-        String payload = json.valueToTree(Map.of("type", type, "to", to)).toString();
+        String payload = json.valueToTree(command).toString();
         socket.sendText(payload, true).exceptionally(error -> { disconnected(); return null; });
     }
 

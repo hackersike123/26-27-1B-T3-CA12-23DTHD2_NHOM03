@@ -25,7 +25,7 @@
 
 ## Thiết kế bảo mật
 
-Server lưu mật khẩu bằng PBKDF2-HMAC-SHA-256 với salt riêng và 600.000 vòng lặp. Mốc ngày 3 hỗ trợ tài khoản, bạn bè và tín hiệu thử trên cùng máy. Mã hóa đầu cuối, xác thực khóa và chuyển tiếp bản mã thuộc giai đoạn sau.
+Server lưu mật khẩu bằng PBKDF2-HMAC-SHA-256 với salt riêng và 600.000 vòng lặp. Mốc ngày 3 hỗ trợ tài khoản, bạn bè và tín hiệu thử trên cùng máy. Ngày 4 đã thử chat E2EE và TLS với hai client trên cùng máy. Xem [hướng dẫn và minh chứng](DAY4.md). Chưa xác nhận trên hai máy vật lý.
 
 ## Công nghệ và cách chạy
 
@@ -39,4 +39,4 @@ Server lưu mật khẩu bằng PBKDF2-HMAC-SHA-256 với salt riêng và 600.00
 | MSSV | Họ và tên | Công việc đã thực hiện | Pull Requests (Merge Requests) |
 | --- | --- | --- | --- |
 | 2380602450 | Nguyen Duy Tuan | Cập nhật bảng đóng góp và quy tắc bỏ qua tệp Git (Issue #1). Xây dựng và kiểm thử API tài khoản ngày 1 (Issue #3). Bạn bè, trạng thái và WebSocket ngày 3 (Issue #7). | [#2](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/2), [#4](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/4), [#8](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/8) |
-| 2380600252 | Lê Ngọc Kiên Cường | Java Client ngày 2, tích hợp API tài khoản, quản lý phiên và kiểm thử (Issue #5). | [#6](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/6) |
+| 2380600252 | Lê Ngọc Kiên Cường | Java Client ngày 2, tích hợp API tài khoản, quản lý phiên và kiểm thử (Issue #5). Ngày 4 tích hợp chat E2EE, chuyển bản mã, TLS và thử hai client trên cùng máy (#9–#12). | [#6](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/6), [#13](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/13) |

@@ -37,3 +37,7 @@ Chạy Flask đa luồng trong một tiến trình. Client kết nối ws://127.
 - Gửi JSON {"type":"add","to":"bob"} để mời hoặc chấp nhận. Hai lời mời ngược chiều tạo quan hệ bạn bè trong SQLite. remove xóa cả hai chiều. ping gửi tín hiệu cố định cho bạn đang online.
 - Server trả {"type":"ok"} hoặc {"type":"error","code":"invalid"}. Các mã khác gồm unknown, offline, busy và forbidden. Người nhận thấy {"type":"ping","from":"alice"}. Phản hồi ok cho biết server đã xử lý yêu cầu, chưa xác nhận thiết bị nhận.
 - Server gửi {"type":"contacts","contacts":[{"name":"bob","state":"friends","online":true}]} lúc kết nối và khi danh sách thay đổi. Các trạng thái chờ là sent và received. Chỉ bạn bè thấy trạng thái online. Mỗi kết nối kiểm tra thay đổi khoảng 0,5 giây một lần. Trạng thái trực tuyến tồn tại trong bộ nhớ khi có ít nhất một WebSocket hoạt động.
+
+## Ngày 4
+
+WebSocket bổ sung publish và chat. Khóa công khai tồn tại theo kết nối, chỉ chuyển bản mã giữa bạn bè có khóa đích phù hợp. Không cần đổi schema. Xem [giao thức, lệnh chạy TLS và kiểm thử](../DAY4.md).

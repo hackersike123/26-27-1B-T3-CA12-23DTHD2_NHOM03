@@ -68,3 +68,8 @@ node_modules/
 *.jar
 *.zip
 !gradle/wrapper/gradle-wrapper.jar
+
+# Local E2EE vault and TLS credentials
+*.vault
+*.pem
+*.crt

@@ -1,6 +1,6 @@
-# Java Client · Ngày 3
+# Java Client · Ngày 4
 
-Ứng dụng JavaFX dùng API Flask của ngày 1 trên cùng máy. Chỉ dùng tài khoản thử nghiệm vì server phát triển dùng HTTP cục bộ. Chức năng chat và mã hóa tin nhắn chưa triển khai.
+Ứng dụng JavaFX dùng API Flask của ngày 1 trên cùng máy. Chỉ dùng tài khoản thử nghiệm vì server phát triển dùng HTTP cục bộ. Xem [chat E2EE, TLS và kiểm thử ngày 4](../DAY4.md).
 
 ## Chạy trên Windows
 
@@ -40,7 +40,7 @@ Từ thư mục gốc, chạy lệnh sau với Maven trên PATH.
 .\.venv\Scripts\python.exe client/check_api.py
 ```
 
-Script tạo Flask và SQLite tạm ở cổng trống, chạy JUnit rồi dọn dữ liệu. Bốn bài kiểm tra bao gồm dữ liệu sai, mất kết nối luồng tài khoản và hai client WebSocket với Flask thật. Chạy riêng `mvn test` trong client sẽ bỏ qua bài cần Flask.
+Script tạo Flask và SQLite tạm ở cổng trống, chạy JUnit rồi dọn dữ liệu. Bảy bài kiểm tra bao gồm dữ liệu sai, mất kết nối luồng tài khoản và hai client WebSocket với Flask thật. Chạy riêng `mvn test` trong client sẽ bỏ qua bài cần Flask.
 
 Kiểm tra giao diện bằng cách đăng nhập rồi nhấn **Làm mới thông tin**. Đăng xuất phải đưa người dùng về màn hình đăng nhập. Để thử hết phiên, chạy server thử với SESSION_TTL_SECONDS ngắn và đợi quá thời hạn.
 
