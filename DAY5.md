@@ -23,4 +23,16 @@ Dùng cùng phiên bản cho server và cả hai client. Theo [hướng dẫn c�
 
 Kiểm tra Python bằng python -m unittest discover -s tests -v. Kiểm tra Java bằng python client/check_api.py và python client/check_api.py --tls với biến môi trường theo DAY4.md. Mốc tích hợp có 4 bài Python và cùng 9 bài Java mỗi chế độ. Kiểm tra số skipped bằng 0.
 
-Còn cần hai máy vật lý, chứng chỉ SAN đúng IP và ảnh của từng máy. Ghi SHA, phiên bản môi trường, kết quả gửi tin hai chiều, giao tệp và ngoại tuyến. Che bí mật khi chụp. Ghi rõ LAN hoặc mạng riêng ảo theo đường truyền thực tế.
+### Kiểm thử qua Tailscale ngày 01/01/2027 (#19)
+
+Bản 46942cc, máy chính chạy Flask bằng Python 3.13.11 với SQLite tạm. Laptop phụ chạy hai client Java 21.0.12.1 trong Nhom03Test.exe, gọi trực tiếp ba bài trong [FriendsTest](client/src/test/java/com/nhom03/chat/FriendsTest.java). Kết nối HTTPS/WSS dùng chứng chỉ có SAN khớp IP Tailscale của máy chính. Gói thử không thuộc bản phát hành.
+
+| Bài kiểm thử | Kết quả trên laptop |
+| --- | --- |
+| twoClients | Đạt. Kết bạn, theo dõi trạng thái và hủy kết bạn. |
+| encryptedChat | Đạt. Gửi và giải mã tin hai chiều. |
+| offlineFileAndRetry | Đạt. Đối chiếu từng byte tệp 256 KiB, kết nối lại khi mất ACK và đọc lịch sử. |
+
+Nhật ký máy chủ lúc 12 giờ 12 ghi nhận 6 lượt đăng ký, 6 lượt đăng nhập và 9 kết nối WebSocket từ laptop. Để thử lại, cấu hình TLS theo DAY4.md, chạy server trên máy chính và chạy FriendsTest trên máy phụ với test.port trùng cổng server, CHAT_TLS_HOST trùng SAN và CHAT_CERT trỏ đến chứng chỉ công khai.
+
+Còn cần demo mỗi máy một client JavaFX trên LAN và ảnh từng máy đã che thông tin riêng. Không dùng kết quả trên để xác nhận bước đó.
