@@ -17,6 +17,25 @@ class IdentityTest {
         assertEquals(a.publicKey(), new Identity(dir, "alice", phrase).publicKey());
     }
 
+    @Test void encryptedHistory() throws Exception {
+        var archive = new Identity(dir, "alice", phrase).archive;
+        var content = Archive.Content.text("Tin riêng tư");
+        String id = Archive.id("test");
+        archive.save("bob", id, true, content);
+        archive.save("bob", id, true, content);
+        assertEquals(1, archive.entries("bob").size());
+        var path = dir.resolve("alice.history/bob/" + id + ".msg");
+        byte[] raw = java.nio.file.Files.readAllBytes(path);
+        assertFalse(new String(raw, java.nio.charset.StandardCharsets.UTF_8).contains(content.text()));
+        raw[13] ^= 1;
+        java.nio.file.Files.write(path, raw);
+        assertThrows(javax.crypto.AEADBadTagException.class, () -> archive.entries("bob"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Archive.Content(null, "../bad", new byte[1]).encode());
+        assertThrows(IllegalArgumentException.class,
+                () -> new Archive.Content(null, "big", new byte[Archive.MAX_FILE + 1]).encode());
+    }
+
     @Test void authenticatedChat() throws Exception {
         var a = new Identity(dir, "alice", phrase);
         var b = new Identity(dir, "bob", phrase);

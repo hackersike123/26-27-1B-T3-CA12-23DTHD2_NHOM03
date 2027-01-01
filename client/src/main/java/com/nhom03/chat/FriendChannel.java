@@ -16,6 +16,8 @@ final class FriendChannel implements WebSocket.Listener, AutoCloseable {
     private final StringBuilder buffer = new StringBuilder();
     private volatile WebSocket socket;
     private volatile boolean closed;
+    private java.util.concurrent.CompletableFuture<?> writes =
+            java.util.concurrent.CompletableFuture.completedFuture(null);
 
     FriendChannel(Consumer<JsonNode> receive) {
         this.receive = receive;
@@ -55,13 +57,14 @@ final class FriendChannel implements WebSocket.Listener, AutoCloseable {
         send(Map.of("type", type, "to", to));
     }
 
-    void send(Map<String,String> command) {
+    synchronized void send(Map<String,String> command) {
         if (socket == null || socket.isOutputClosed()) {
             disconnected();
             return;
         }
         String payload = json.valueToTree(command).toString();
-        socket.sendText(payload, true).exceptionally(error -> { disconnected(); return null; });
+        writes = writes.thenCompose(ignored -> socket.sendText(payload, true))
+                .exceptionally(error -> { disconnected(); return null; });
     }
 
     private void disconnected() {

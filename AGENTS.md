@@ -28,3 +28,11 @@ Ngày 4 do Cường phụ trách. Ngày 5 và 6 chưa chốt phân công. Nhóm 
 - Lê Ngọc Kiên Cường phụ trách #9, #10, #11 và #12, tích hợp tại feature/2380600252-issue-12-chat. Đã push và mở [PR #13](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/13). Kiểm tra trạng thái PR trên GitHub trước khi lấy mã.
 - Đã chạy 4 test Python, 7 test Java HTTP/WS và 7 test Java HTTPS/WSS, 0 skipped. Hai cửa sổ JavaFX trên cùng máy trao đổi được tin. Chứng chỉ sai SAN bị từ chối. Xem DAY4.md để chạy lại.
 - Chưa kiểm tra hai máy vật lý. Cần bổ sung ảnh và kết quả thực tế. Chưa có tệp, offline hoặc lịch sử mã hóa. Vẫn dùng một tiến trình Flask đa luồng.
+
+## Bàn giao 01/01/2027 · Đọc mục này trước các mốc cũ
+
+- PR #13 đã merge vào main tại 3e6c808. Nhánh tích hợp feature/2380602450-issue-19-integration gồm #14 server và #15 client. Kiểm tra GitHub trước khi kết luận bản đang chạy. Xem DAY5.md để chạy thử và hiểu giao thức hiện tại, đặc biệt ACK, giới hạn tệp và khóa đã lưu.
+- Tuấn tích hợp và kiểm thử #14, #15, #19. Cường kiểm tra lại client #16, Hoàng tổng hợp và điều phối review #17, Tiến kiểm thử và hướng dẫn demo #18. Chờ xác nhận tài khoản Minh để phối hợp kiểm tra hai máy. Không ghi nhận hoàn thành thay thành viên khác.
+- Kiểm thử trên máy phát triển đạt 4 Python và 9 Java mỗi chế độ, bao gồm tệp 256 KiB và mất kết nối trước ACK. Luồng hai cửa sổ JavaFX cùng máy đạt. Đã chạy 3/3 ca FriendsTest qua Tailscale giữa server máy chính và hai client Java trên laptop phụ tại 46942cc. Xem DAY5.md. #19 đã demo chat tiếng Việt hai chiều qua HTTPS/WSS trên LAN tại 919bc0e, mỗi máy một client JavaFX. Ảnh trong client/docs/lan-main.png và lan-laptop.png. Chỉ ghi nhận chat văn bản trong lần demo LAN. Kiểm thử tệp và mất ACK là lượt riêng qua Tailscale.
+- Nếu WSS bị kẹt với tệp lớn, kiểm tra receive_bytes=65536 trong server/app.py và chạy lại FriendsTest.offlineFileAndRetry. Không hạ kiểm tra TLS. Chạy lại toàn bộ sau thay đổi, cập nhật tình trạng review và bàn giao trước 03/01.
+- PR tích hợp [#20](https://github.com/hackersike123/26-27-1B-T3-CA12-23DTHD2_NHOM03/pull/20). Kiểm tra phê duyệt trên commit mới nhất trước khi gộp.
