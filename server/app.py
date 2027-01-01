@@ -29,7 +29,7 @@ def create_app(config=None):
     app.config.from_mapping(
         DATABASE=str(Path(app.instance_path) / "chat.sqlite3"),
         MAX_CONTENT_LENGTH=8192,
-        SOCK_SERVER_OPTIONS=dict(ping_interval=10, max_message_size=2048),
+        SOCK_SERVER_OPTIONS=dict(ping_interval=10, max_message_size=710000),
         SESSION_TTL_SECONDS=86400,
     )
     if config:

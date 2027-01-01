@@ -1,5 +1,6 @@
 import base64
 import json
+import hashlib
 from collections import defaultdict
 from queue import Empty, Full, Queue
 from threading import Lock
@@ -27,6 +28,19 @@ def install_friends(app, db, current_user):
             PRIMARY KEY(sender, recipient),
             CHECK(sender <> recipient)
         );
+        CREATE TABLE IF NOT EXISTS directory (
+            username TEXT PRIMARY KEY REFERENCES users(username),
+            public_key TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS pending (
+            id TEXT PRIMARY KEY,
+            sender TEXT NOT NULL REFERENCES users(username),
+            recipient TEXT NOT NULL REFERENCES users(username),
+            target_key TEXT NOT NULL,
+            source_key TEXT NOT NULL,
+            box TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS pending_recipient ON pending(recipient, target_key);
     """)
     # Only the owning WebSocket thread writes to its socket.
     peers = defaultdict(dict)
@@ -47,7 +61,8 @@ def install_friends(app, db, current_user):
         with lock:
             for peer, flags in directions.items():
                 state = "friends" if len(flags) == 2 else ("sent" if 1 in flags else "received")
-                public = sorted({keys[w] for w in peers.get(peer, {}) if w in keys})
+                record = db().execute("SELECT public_key FROM directory WHERE username=?", (peer,)).fetchone()
+                public = [record[0]] if record else []
                 contacts.append(dict(name=peer, state=state, keys=public if state == "friends" else [],
                                      online=state == "friends" and peer in peers))
         return {"type": "contacts", "contacts": contacts}
@@ -63,8 +78,21 @@ def install_friends(app, db, current_user):
         if action == "publish":
             if set(command) != {"type", "key"} or not valid_blob(command["key"], 32, 32):
                 return "invalid"
+            with db() as connection:
+                connection.execute("INSERT OR IGNORE INTO directory VALUES (?,?)", (name, command["key"]))
+                saved = connection.execute("SELECT public_key FROM directory WHERE username=?", (name,)).fetchone()
+                if saved[0] != command["key"]:
+                    return "key_changed"
             with lock:
                 keys[ws] = command["key"]
+            return None
+        if action == "ack":
+            receipt = command.get("id")
+            if not isinstance(receipt, str) or len(receipt) != 64 or ws not in keys:
+                return "invalid"
+            with db() as connection:
+                connection.execute("DELETE FROM pending WHERE recipient=? AND target_key=? AND id=?",
+                                   (name, keys[ws], receipt))
             return None
         target = command.get("to")
         if not isinstance(target, str) or not USERNAME.fullmatch(target) or target == name:
@@ -79,33 +107,50 @@ def install_friends(app, db, current_user):
                     DELETE FROM invitations WHERE (sender=? AND recipient=?)
                     OR (sender=? AND recipient=?)
                 """, (name, target, target, name))
+                connection.execute("""
+                    DELETE FROM pending WHERE (sender=? AND recipient=?)
+                    OR (sender=? AND recipient=?)
+                """, (name, target, target, name))
             elif action in ("ping", "chat"):
                 event = {"type": action, "from": name}
                 if action == "chat":
                     if (set(command) != {"type", "to", "key", "box"}
                             or not valid_blob(command["key"], 32, 32)
-                            or not valid_blob(command["box"], 49, 1072)):
+                            or not valid_blob(command["box"], 49, 524400)):
                         return "invalid"
                     with lock:
                         if ws not in keys:
                             return "no_key"
                         event.update(key=keys[ws], box=command["box"])
+                if action == "chat":
+                    connection.execute("BEGIN IMMEDIATE")
                 if not connection.execute("""
                     SELECT 1 FROM invitations a JOIN invitations b
                     ON a.sender=b.recipient AND a.recipient=b.sender
                     WHERE a.sender=? AND a.recipient=?
                 """, (name, target)).fetchone():
                     return "forbidden"
+                if action == "chat":
+                    record = connection.execute("SELECT public_key FROM directory WHERE username=?",
+                                                (target,)).fetchone()
+                    if not record or record[0] != command["key"]:
+                        return "key_changed"
+                    digest = hashlib.sha256(command["box"].encode("ascii")).hexdigest()
+                    if connection.execute("SELECT 1 FROM pending WHERE id=?", (digest,)).fetchone():
+                        return None
+                    count, size = connection.execute(
+                        "SELECT count(*), coalesce(sum(length(box)),0) FROM pending WHERE recipient=?",
+                        (target,)).fetchone()
+                    if count >= 256 or size + len(command["box"]) > 16 * 1024 * 1024:
+                        return "busy"
+                    connection.execute("INSERT INTO pending VALUES (?,?,?,?,?,?)",
+                                       (digest, name, target, command["key"], event["key"], command["box"]))
+                    return None
                 with lock:
                     if not peers.get(target):
                         return "offline"
-                    if action == "chat" and not any(
-                            keys.get(w) == command["key"] for w in peers[target]):
-                        return "key_changed"
                     delivered = False
-                    for recipient, inbox in peers[target].items():
-                        if action == "chat" and keys.get(recipient) != command["key"]:
-                            continue
+                    for inbox in peers[target].values():
                         try:
                             inbox.put_nowait(event)
                             delivered = True
@@ -128,6 +173,7 @@ def install_friends(app, db, current_user):
         with lock:
             peers[name][ws] = inbox
         previous = None
+        attempted = set()
         try:
             while ws.connected:
                 if current_user() is None:
@@ -144,7 +190,25 @@ def install_friends(app, db, current_user):
                         ws.send(json.dumps(event))
                 except Empty:
                     pass
-                raw = ws.receive(timeout=0.5)
+                if ws in keys:
+                    rows = db().execute("""
+                        SELECT id, sender, source_key FROM pending
+                        WHERE recipient=? AND target_key=? ORDER BY rowid
+                    """, (name, keys[ws])).fetchall()
+                    attempted.intersection_update(row["id"] for row in rows)
+                    for row in rows:
+                        if row["id"] in attempted:
+                            continue
+                        if not any(c["name"] == row["sender"] and c["state"] == "friends"
+                                   for c in state["contacts"]):
+                            continue
+                        payload = db().execute("SELECT box FROM pending WHERE id=?", (row["id"],)).fetchone()
+                        if payload:
+                            ws.send(json.dumps({"type": "chat", "id": row["id"], "from": row["sender"],
+                                                "key": row["source_key"], "box": payload[0]}))
+                            attempted.add(row["id"])
+                            break
+                raw = ws.receive(timeout=0.25)
                 if raw is None:
                     continue
                 if current_user() is None:
@@ -153,7 +217,7 @@ def install_friends(app, db, current_user):
                 error = handle(name, ws, raw)
                 if error:
                     ws.send(json.dumps({"type": "error", "code": error}))
-                else:
+                elif json.loads(raw).get("type") != "ack":
                     ws.send(json.dumps({"type": "ok"}))
         finally:
             with lock:
